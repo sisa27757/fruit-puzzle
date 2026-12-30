@@ -234,9 +234,10 @@ function resolve(combo){
       }
     }
     render();
-    var hitCols={};hit.forEach(function(i){hitCols[i%COLS]=1});
+    var newCount={};hit.forEach(function(i){newCount[i%COLS]=(newCount[i%COLS]||0)+1});
     document.querySelectorAll("#board .cell").forEach(function(el,idx2){
-      if(hitCols[idx2%COLS])el.classList.add("new");
+      var rr=Math.floor(idx2/COLS),cc=idx2%COLS;
+      if(newCount[cc]&&rr<newCount[cc])el.classList.add("new");
     });
     setTimeout(function(){if(g===gen)resolve(combo+1)},420);
   },480);
