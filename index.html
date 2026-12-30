@@ -24,7 +24,7 @@ border-radius:999px;padding:6px;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,
 #gauge{position:relative;background:#7fa3b8;border-radius:999px;height:30px;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.3)}
 #gaugeFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,#5fd4f7,#29b6e8);transition:width .4s}
 #gauge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:rgba(95,127,149,.85);
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:rgba(95,127,149,.85);
 border:3px solid rgba(255,255,255,.7);border-radius:18px;padding:4px;touch-action:none;
 box-shadow:0 8px 20px rgba(50,80,100,.35)}
 .cell{aspect-ratio:1;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s}
@@ -65,23 +65,23 @@ button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 </div>
 <script>
 var FRUITS=["🍎","🍋","🍇","🍊","🍓","🍒"];
-var N=8,grid=[],selected=-1,score=0,moves=30,busy=false,dragStart=null;
+var COLS=6,ROWS=8,grid=[],selected=-1,score=0,moves=30,busy=false,dragStart=null;
 var best=0;
 try{best=Number(localStorage.getItem("fruit-puzzle-best")||0)}catch(e){}
 function rand(){return Math.floor(Math.random()*FRUITS.length)}
-function idx(r,c){return r*N+c}
+function idx(r,c){return r*COLS+c}
 function findMatches(g){
   var hit={};
-  for(var r=0;r<N;r++)for(var c=0;c<N-2;c++){
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS-2;c++){
     var v=g[idx(r,c)];
     if(v>=0&&v===g[idx(r,c+1)]&&v===g[idx(r,c+2)]){
-      var k=c;while(k<N&&g[idx(r,k)]===v){hit[idx(r,k)]=true;k++}
+      var k=c;while(k<COLS&&g[idx(r,k)]===v){hit[idx(r,k)]=true;k++}
     }
   }
-  for(var c2=0;c2<N;c2++)for(var r2=0;r2<N-2;r2++){
+  for(var c2=0;c2<COLS;c2++)for(var r2=0;r2<ROWS-2;r2++){
     var v2=g[idx(r2,c2)];
     if(v2>=0&&v2===g[idx(r2+1,c2)]&&v2===g[idx(r2+2,c2)]){
-      var k2=r2;while(k2<N&&g[idx(k2,c2)]===v2){hit[idx(k2,c2)]=true;k2++}
+      var k2=r2;while(k2<ROWS&&g[idx(k2,c2)]===v2){hit[idx(k2,c2)]=true;k2++}
     }
   }
   return Object.keys(hit).map(Number);
@@ -89,7 +89,7 @@ function findMatches(g){
 function makeGrid(){
   do{
     grid=[];
-    for(var i=0;i<N*N;i++)grid.push(rand());
+    for(var i=0;i<COLS*ROWS;i++)grid.push(rand());
   }while(findMatches(grid).length>0);
 }
 function render(popSet){
@@ -106,10 +106,10 @@ function render(popSet){
       var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
       dragStart=null;
       if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
-      var r=Math.floor(i/N),c=i%N,nr=r,nc=c;
+      var r=Math.floor(i/COLS),c=i%COLS,nr=r,nc=c;
       if(Math.abs(dx)>Math.abs(dy))nc+=dx>0?1:-1;else nr+=dy>0?1:-1;
-      if(nr<0||nr>=N||nc<0||nc>=N)return;
-      selected=i;tap(nr*N+nc);
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS)return;
+      selected=i;tap(nr*COLS+nc);
     };
     board.appendChild(b);
   });
@@ -121,7 +121,7 @@ function render(popSet){
   document.getElementById("star3").className=score>=3000?"on":"";
 }
 function adjacent(a,b){
-  var ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N;
+  var ar=Math.floor(a/COLS),ac=a%COLS,br=Math.floor(b/COLS),bc=b%COLS;
   return Math.abs(ar-br)+Math.abs(ac-bc)===1;
 }
 function tap(i){
@@ -153,10 +153,10 @@ function resolve(combo){
   render(hit);
   setTimeout(function(){
     hit.forEach(function(i){grid[i]=-1});
-    for(var c=0;c<N;c++){
+    for(var c=0;c<COLS;c++){
       var stack=[];
-      for(var r=N-1;r>=0;r--)if(grid[idx(r,c)]>=0)stack.push(grid[idx(r,c)]);
-      for(var r2=N-1;r2>=0;r2--){
+      for(var r=ROWS-1;r>=0;r--)if(grid[idx(r,c)]>=0)stack.push(grid[idx(r,c)]);
+      for(var r2=ROWS-1;r2>=0;r2--){
         grid[idx(r2,c)]=stack.length?stack.shift():rand();
       }
     }
