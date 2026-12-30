@@ -166,10 +166,14 @@ function resolve(combo){
   var hit=findMatches(grid);
   if(!hit.length){
     busy=false;render();
-    if(moves<=0)gameOver();
+    if(moves<=0){gameOver();return}
+    if(!findHint()){
+      makeGrid();render();
+      document.getElementById("msg").textContent="맞출 게 없어서 판을 새로 섞었어요";
+    }
     return;
   }
-  var gained=hit.length*10*combo+(hit.length>3?(hit.length-3)*20:0);
+  var gained=hit.length*30*combo+(hit.length>3?(hit.length-3)*60:0);
   score+=gained;
   render(hit);
   var board=document.getElementById("board");
