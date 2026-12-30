@@ -65,7 +65,7 @@ button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 </div>
 <script>
 var FRUITS=["🍎","🍋","🍇","🫐","🍊","🍓"];
-var N=8,grid=[],selected=-1,score=0,moves=30,busy=false;
+var N=8,grid=[],selected=-1,score=0,moves=30,busy=false,dragStart=null;
 var best=0;
 try{best=Number(localStorage.getItem("fruit-puzzle-best")||0)}catch(e){}
 function rand(){return Math.floor(Math.random()*FRUITS.length)}
@@ -100,6 +100,17 @@ function render(popSet){
     b.className="cell"+(i===selected?" sel":"")+((popSet&&popSet.indexOf(i)>=0)?" pop":"");
     b.innerHTML=v>=0?'<span class="fruit">'+FRUITS[v]+'</span>':"";
     b.onclick=function(){tap(i)};
+    b.onpointerdown=function(e){dragStart={i:i,x:e.clientX,y:e.clientY}};
+    b.onpointerup=function(e){
+      if(!dragStart||dragStart.i!==i)return;
+      var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+      dragStart=null;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+      var r=Math.floor(i/N),c=i%N,nr=r,nc=c;
+      if(Math.abs(dx)>Math.abs(dy))nc+=dx>0?1:-1;else nr+=dy>0?1:-1;
+      if(nr<0||nr>=N||nc<0||nc>=N)return;
+      selected=i;tap(nr*N+nc);
+    };
     board.appendChild(b);
   });
   document.getElementById("score").textContent=score;
