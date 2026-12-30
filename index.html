@@ -24,7 +24,7 @@ border-radius:999px;padding:6px;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,
 #gauge{position:relative;background:#7fa3b8;border-radius:999px;height:30px;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.3)}
 #gaugeFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,#5fd4f7,#29b6e8);transition:width .4s}
 #gauge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-#board{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;width:min(100%,calc((100dvh - 340px)*0.75));margin:0 auto;background:rgba(95,127,149,.85);
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;width:min(100%,calc((100dvh - 380px)*0.75));container-type:inline-size;margin:0 auto;background:rgba(95,127,149,.85);
 border:3px solid rgba(255,255,255,.7);border-radius:18px;padding:4px;touch-action:none;
 box-shadow:0 8px 20px rgba(50,80,100,.35)}
 .cell{aspect-ratio:1;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s}
@@ -32,7 +32,7 @@ box-shadow:0 8px 20px rgba(50,80,100,.35)}
 .cell:nth-child(even){background:rgba(255,255,255,.05)}
 .cell.sel{outline:3px solid #fff;transform:scale(1.12);z-index:2}
 .cell.pop{transform:scale(0);opacity:0}
-.fruit{font-size:clamp(34px,10.5vw,52px);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.fruit{font-size:13.5cqw;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .candy::after{content:"";position:absolute;left:14%;top:8%;width:38%;height:26%;background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-25deg)}
 .c0{background:radial-gradient(circle at 35% 30%,#ff7a7a,#e51b23 65%,#a80f16);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform:rotate(35deg) scale(.82,1)}
 .c1{background:radial-gradient(circle at 35% 30%,#ffb35c,#ff7a00 65%,#c85a00);border-radius:50%;transform:scale(.86,1)}
