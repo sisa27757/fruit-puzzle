@@ -32,7 +32,7 @@ box-shadow:0 8px 20px rgba(50,80,100,.35)}
 .cell:nth-child(even){background:rgba(255,255,255,.05)}
 .cell.sel{outline:3px solid #fff;transform:scale(1.12);z-index:2}
 .cell.pop{transform:scale(0);opacity:0}
-.candy{width:92%;height:92%;position:relative;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.fruit{font-size:clamp(28px,8.5vw,42px);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .candy::after{content:"";position:absolute;left:14%;top:8%;width:38%;height:26%;background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-25deg)}
 .c0{background:radial-gradient(circle at 35% 30%,#ff7a7a,#e51b23 65%,#a80f16);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform:rotate(35deg) scale(.82,1)}
 .c1{background:radial-gradient(circle at 35% 30%,#ffb35c,#ff7a00 65%,#c85a00);border-radius:50%;transform:scale(.86,1)}
@@ -98,7 +98,7 @@ function render(popSet){
   grid.forEach(function(v,i){
     var b=document.createElement("button");
     b.className="cell"+(i===selected?" sel":"")+((popSet&&popSet.indexOf(i)>=0)?" pop":"");
-    b.innerHTML=v>=0?'<span class="candy c'+v+'"></span>':"";
+    b.innerHTML=v>=0?'<span class="fruit">'+FRUITS[v]+'</span>':"";
     b.onclick=function(){tap(i)};
     board.appendChild(b);
   });
