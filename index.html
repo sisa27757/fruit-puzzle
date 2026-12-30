@@ -6,34 +6,58 @@
 <title>과일 퍼즐</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em}
-body{background:#e8f3e4;color:#23401c;display:flex;justify-content:center}
-#app{width:100%;max-width:520px;min-height:100dvh;padding:20px 16px;display:flex;flex-direction:column;gap:12px;background:#fbfff8}
-h1{font-size:25px;margin:0;font-weight:900;color:#2e5c26}
-.note{color:#7d9474;font-size:13.5px;line-height:1.55}
-#hud{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:#fff;border:1.5px solid #dcebd4;border-radius:16px;padding:12px 0}
-#hud b{display:block;font-size:21px;font-weight:900;color:#2e5c26}
-#hud span{font-size:12px;color:#93a98b}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:#dcebd4;border-radius:18px;padding:8px;touch-action:none}
-.cell{aspect-ratio:1;border:0;border-radius:12px;font-size:clamp(22px,7vw,34px);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
-.cell.c0{background:#ffe1e1}.cell.c1{background:#fff3bf}.cell.c2{background:#e9ddff}
-.cell.c3{background:#dbe9ff}.cell.c4{background:#ffe8cc}.cell.c5{background:#ffd9e8}
-.cell.sel{outline:3px solid #2e5c26;transform:scale(1.1)}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;
+background:linear-gradient(180deg,#a8e6d5 0%,#cdeffd 55%,#f7c8dc 100%);display:flex;justify-content:center;min-height:100dvh}
+#app{width:100%;max-width:520px;min-height:100dvh;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:26px;margin:0;font-weight:900;color:#c2185b;text-shadow:0 2px 0 #fff,0 4px 8px rgba(194,24,91,.25);text-align:center}
+#hud{display:flex;gap:12px;align-items:stretch;background:linear-gradient(180deg,#ffb7d5,#ff9fc6);
+border:3px solid #fff;border-radius:22px;padding:12px;box-shadow:0 6px 16px rgba(194,24,91,.3)}
+#movesBadge{background:#fff;border-radius:50%;width:92px;height:92px;flex:none;display:flex;flex-direction:column;
+align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 #ffd3e6,0 3px 8px rgba(0,0,0,.15)}
+#movesBadge b{font-size:38px;font-weight:900;color:#c2185b;line-height:1}
+#movesBadge span{font-size:11px;color:#e56aa0;font-weight:700}
+#hudRight{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center}
+#target{background:linear-gradient(180deg,#ff5fa2,#ff8fbe);color:#fff;font-weight:900;text-align:center;
+border-radius:999px;padding:6px;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+#stars{text-align:center;font-size:24px;line-height:1;color:#ffd3e6}
+#stars .on{color:#ffc400;text-shadow:0 2px 3px rgba(0,0,0,.25)}
+#gauge{position:relative;background:#7fa3b8;border-radius:999px;height:30px;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.3)}
+#gaugeFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,#5fd4f7,#29b6e8);transition:width .4s}
+#gauge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:rgba(95,127,149,.85);
+border:3px solid rgba(255,255,255,.7);border-radius:18px;padding:7px;touch-action:none;
+box-shadow:0 8px 20px rgba(50,80,100,.35)}
+.cell{aspect-ratio:1;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:2px;transition:transform .15s}
+.cell:nth-child(odd){background:rgba(255,255,255,.16)}
+.cell:nth-child(even){background:rgba(255,255,255,.05)}
+.cell.sel{outline:3px solid #fff;transform:scale(1.12);z-index:2}
 .cell.pop{transform:scale(0);opacity:0}
-button.main{border:0;border-radius:14px;padding:15px;font-size:16.5px;font-weight:800;background:#58b368;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #3f8f4f}
-button.main:active{transform:translateY(3px);box-shadow:0 1px 0 #3f8f4f}
-#msg{text-align:center;font-weight:800;min-height:24px;color:#2e5c26}
-
+.candy{width:92%;height:92%;position:relative;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.candy::after{content:"";position:absolute;left:14%;top:8%;width:38%;height:26%;background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-25deg)}
+.c0{background:radial-gradient(circle at 35% 30%,#ff7a7a,#e51b23 65%,#a80f16);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform:rotate(35deg) scale(.82,1)}
+.c1{background:radial-gradient(circle at 35% 30%,#ffb35c,#ff7a00 65%,#c85a00);border-radius:50%;transform:scale(.86,1)}
+.c2{background:radial-gradient(circle at 35% 32%,#fff28a,#ffd400 65%,#d9a800);border-radius:50% 50% 50% 50%/72% 72% 30% 30%;transform:scale(.9,1)}
+.c3{background:radial-gradient(circle at 35% 30%,#7ee787,#25b83a 65%,#157a26);border-radius:32%}
+.c4{background:radial-gradient(circle at 35% 30%,#7cc7ff,#1e8fe8 65%,#0f5fa8);border-radius:50% 50% 50% 50%/38% 38% 62% 62%}
+.c5{background:radial-gradient(circle at 30% 28%,#e3a6ff,#a626e8 60%,#6d0fa8);border-radius:46% 54% 52% 48%/54% 46% 54% 46%}
+button.main{border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:900;
+background:linear-gradient(180deg,#5ed46a,#39c24a);color:#fff;font-family:inherit;cursor:pointer;
+box-shadow:0 5px 0 #27853a,0 8px 14px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
+#msg{text-align:center;font-weight:900;min-height:24px;color:#c2185b;text-shadow:0 1px 0 #fff}
 </style>
 </head>
 <body>
 <div id="app">
   <h1>과일 퍼즐</h1>
-  <div class="note">옆 과일과 자리를 바꿔서 같은 과일 3개를 맞추세요. 4개 이상 맞추면 점수가 더 올라요.</div>
+  
   <div id="hud">
-    <div><b id="score">0</b><span>점수</span></div>
-    <div><b id="moves">30</b><span>남은 횟수</span></div>
-    <div><b id="best">0</b><span>최고 점수</span></div>
+    <div id="movesBadge"><b id="moves">30</b><span>남은 횟수</span></div>
+    <div id="hudRight">
+      <div id="target">목표 3000점</div>
+      <div id="stars"><span id="star1">★</span><span id="star2">★</span><span id="star3">★</span></div>
+      <div id="gauge"><div id="gaugeFill"></div><b id="score">0</b></div>
+    </div>
   </div>
   <div id="board"></div>
   <div id="msg"></div>
@@ -73,14 +97,17 @@ function render(popSet){
   board.innerHTML="";
   grid.forEach(function(v,i){
     var b=document.createElement("button");
-    b.className="cell c"+Math.max(0,v)+(i===selected?" sel":"")+((popSet&&popSet.indexOf(i)>=0)?" pop":"");
-    b.textContent=v>=0?FRUITS[v]:"";
+    b.className="cell"+(i===selected?" sel":"")+((popSet&&popSet.indexOf(i)>=0)?" pop":"");
+    b.innerHTML=v>=0?'<span class="candy c'+v+'"></span>':"";
     b.onclick=function(){tap(i)};
     board.appendChild(b);
   });
   document.getElementById("score").textContent=score;
   document.getElementById("moves").textContent=moves;
-  document.getElementById("best").textContent=best;
+  document.getElementById("gaugeFill").style.width=Math.min(100,score/3000*100)+"%";
+  document.getElementById("star1").className=score>=1000?"on":"";
+  document.getElementById("star2").className=score>=2000?"on":"";
+  document.getElementById("star3").className=score>=3000?"on":"";
 }
 function adjacent(a,b){
   var ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N;
