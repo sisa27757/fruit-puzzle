@@ -169,7 +169,7 @@ function resolve(combo){
     if(moves<=0){gameOver();return}
     if(!findHint()){
       makeGrid();render();
-      document.getElementById("msg").textContent="맞출 게 없어서 판을 새로 섞었어요";
+      document.getElementById("msg").textContent="더 이상 할 게 없어서 재배열!";
     }
     return;
   }
@@ -233,7 +233,7 @@ document.getElementById("hintBtn").onclick=function(){
   var hint=findHint();
   if(!hint){
     makeGrid();render();
-    document.getElementById("msg").textContent="맞출 게 없어서 판을 새로 섞었어요";
+    document.getElementById("msg").textContent="더 이상 할 게 없어서 재배열!";
     return;
   }
   render();
