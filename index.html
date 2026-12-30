@@ -46,6 +46,19 @@ box-shadow:0 5px 0 #27853a,0 8px 14px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(
 button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 #msg{text-align:center;font-weight:900;min-height:24px;color:#c2185b;text-shadow:0 1px 0 #fff}
 #board.over{opacity:.45;pointer-events:none;filter:grayscale(.4)}
+#board{position:relative}
+@keyframes popAnim{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(0) rotate(-20deg);opacity:0}}
+.cell.pop{animation:popAnim .24s ease-in forwards}
+@keyframes wiggle{0%,100%{transform:scale(1.12) rotate(-4deg)}50%{transform:scale(1.2) rotate(4deg)}}
+.cell.sel{animation:wiggle .45s ease-in-out infinite}
+@keyframes dropIn{from{transform:translateY(-26px);opacity:.3}to{transform:translateY(0);opacity:1}}
+.cell.new .fruit{display:inline-block;animation:dropIn .28s ease-out}
+@keyframes floatUp{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-64px) scale(1.25);opacity:0}}
+.floatScore{position:absolute;left:50%;top:42%;transform:translateX(-50%);font-size:30px;font-weight:900;
+color:#fff;text-shadow:0 2px 0 #c2185b,0 4px 10px rgba(0,0,0,.35);pointer-events:none;animation:floatUp .8s ease-out forwards;z-index:5}
+@keyframes msgPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+#msg.pop{animation:msgPop .35s ease-out}
+#stars .on{display:inline-block;animation:wiggle .6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -151,8 +164,15 @@ function resolve(combo){
     if(moves<=0)gameOver();
     return;
   }
-  score+=hit.length*10*combo+(hit.length>3?(hit.length-3)*20:0);
+  var gained=hit.length*10*combo+(hit.length>3?(hit.length-3)*20:0);
+  score+=gained;
   render(hit);
+  var board=document.getElementById("board");
+  var fs=document.createElement("div");
+  fs.className="floatScore";
+  fs.textContent=(combo>1?combo+"콤보 ":"")+"+"+gained;
+  board.appendChild(fs);
+  setTimeout(function(){fs.remove()},820);
   setTimeout(function(){
     hit.forEach(function(i){grid[i]=-1});
     for(var c=0;c<COLS;c++){
@@ -163,7 +183,10 @@ function resolve(combo){
       }
     }
     render();
-    setTimeout(function(){resolve(combo+1)},180);
+    document.querySelectorAll("#board .cell").forEach(function(el){
+      el.classList.add("new");
+    });
+    setTimeout(function(){resolve(combo+1)},200);
   },240);
 }
 function gameOver(){
