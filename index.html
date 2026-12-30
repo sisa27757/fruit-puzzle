@@ -59,6 +59,8 @@ color:#fff;text-shadow:0 2px 0 #c2185b,0 4px 10px rgba(0,0,0,.35);pointer-events
 @keyframes msgPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
 #msg.pop{animation:msgPop .35s ease-out}
 #stars .on{display:inline-block;animation:wiggle .6s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{outline:3px solid #ffc400;transform:scale(1)}50%{outline:5px solid #fff;transform:scale(1.18)}}
+.cell.hint{animation:hintPulse .5s ease-in-out infinite;z-index:3;border-radius:12px}
 </style>
 </head>
 <body>
@@ -75,7 +77,10 @@ color:#fff;text-shadow:0 2px 0 #c2185b,0 4px 10px rgba(0,0,0,.35);pointer-events
   </div>
   <div id="board"></div>
   <div id="msg"></div>
-  <button class="main" id="restartBtn">다시 시작</button>
+  <div style="display:flex;gap:10px">
+    <button class="main" id="hintBtn" style="flex:1;background:linear-gradient(180deg,#ffb35c,#ff8c1a);box-shadow:0 5px 0 #c85a00,0 8px 14px rgba(0,0,0,.2)">💡 힌트</button>
+    <button class="main" id="restartBtn" style="flex:1">다시 시작</button>
+  </div>
 </div>
 <script>
 var FRUITS=["🍎","🍋","🍇","🍊","🍓","🍒"];
@@ -203,6 +208,40 @@ function restart(){
   makeGrid();render();
 }
 document.getElementById("restartBtn").onclick=restart;
+function findHint(){
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var i=idx(r,c);
+    var dirs=[[0,1],[1,0]];
+    for(var d=0;d<dirs.length;d++){
+      var nr=r+dirs[d][0],nc=c+dirs[d][1];
+      if(nr>=ROWS||nc>=COLS)continue;
+      var j=idx(nr,nc);
+      swap(i,j);
+      var ok=findMatches(grid).length>0;
+      swap(i,j);
+      if(ok)return [i,j];
+    }
+  }
+  return null;
+}
+document.getElementById("hintBtn").onclick=function(){
+  if(busy||over)return;
+  var hint=findHint();
+  if(!hint){
+    makeGrid();render();
+    document.getElementById("msg").textContent="맞출 게 없어서 판을 새로 섞었어요";
+    return;
+  }
+  render();
+  var cells=document.querySelectorAll("#board .cell");
+  cells[hint[0]].classList.add("hint");
+  cells[hint[1]].classList.add("hint");
+  document.getElementById("msg").textContent="반짝이는 두 과일을 바꿔보세요";
+  setTimeout(function(){
+    cells[hint[0]].classList.remove("hint");
+    cells[hint[1]].classList.remove("hint");
+  },2500);
+};
 restart();
 </script>
 </body>
