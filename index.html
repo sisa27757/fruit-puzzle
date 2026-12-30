@@ -48,11 +48,11 @@ button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 #board.over{opacity:.45;pointer-events:none;filter:grayscale(.4)}
 #board{position:relative}
 @keyframes popAnim{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(0) rotate(-20deg);opacity:0}}
-.cell.pop{animation:popAnim .24s ease-in forwards}
+.cell.pop{animation:popAnim .45s ease-in forwards}
 @keyframes wiggle{0%,100%{transform:scale(1.12) rotate(-4deg)}50%{transform:scale(1.2) rotate(4deg)}}
 .cell.sel{animation:wiggle .45s ease-in-out infinite}
 @keyframes dropIn{from{transform:translateY(-26px);opacity:.3}to{transform:translateY(0);opacity:1}}
-.cell.new .fruit{display:inline-block;animation:dropIn .28s ease-out}
+.cell.new .fruit{display:inline-block;animation:dropIn .42s ease-out}
 @keyframes floatUp{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-64px) scale(1.25);opacity:0}}
 .floatScore{position:absolute;left:50%;top:42%;transform:translateX(-50%);font-size:30px;font-weight:900;
 color:#fff;text-shadow:0 2px 0 #c2185b,0 4px 10px rgba(0,0,0,.35);pointer-events:none;animation:floatUp .8s ease-out forwards;z-index:5}
@@ -195,8 +195,8 @@ function resolve(combo){
     document.querySelectorAll("#board .cell").forEach(function(el){
       el.classList.add("new");
     });
-    setTimeout(function(){resolve(combo+1)},200);
-  },240);
+    setTimeout(function(){resolve(combo+1)},420);
+  },480);
 }
 function gameOver(){
   over=true;
