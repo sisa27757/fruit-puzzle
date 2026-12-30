@@ -45,6 +45,7 @@ background:linear-gradient(180deg,#5ed46a,#39c24a);color:#fff;font-family:inheri
 box-shadow:0 5px 0 #27853a,0 8px 14px rgba(0,0,0,.2);text-shadow:0 1px 2px rgba(0,0,0,.3)}
 button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 #msg{text-align:center;font-weight:900;min-height:24px;color:#c2185b;text-shadow:0 1px 0 #fff}
+#board.over{opacity:.45;pointer-events:none;filter:grayscale(.4)}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #27853a}
 </div>
 <script>
 var FRUITS=["🍎","🍋","🍇","🍊","🍓","🍒"];
-var COLS=6,ROWS=8,grid=[],selected=-1,score=0,moves=30,busy=false,dragStart=null;
+var COLS=6,ROWS=8,grid=[],selected=-1,score=0,moves=30,busy=false,dragStart=null,over=false;
 var best=0;
 try{best=Number(localStorage.getItem("fruit-puzzle-best")||0)}catch(e){}
 function rand(){return Math.floor(Math.random()*FRUITS.length)}
@@ -94,6 +95,7 @@ function makeGrid(){
 }
 function render(popSet){
   var board=document.getElementById("board");
+  board.className=over?"over":"";
   board.innerHTML="";
   grid.forEach(function(v,i){
     var b=document.createElement("button");
@@ -125,7 +127,7 @@ function adjacent(a,b){
   return Math.abs(ar-br)+Math.abs(ac-bc)===1;
 }
 function tap(i){
-  if(busy||moves<=0)return;
+  if(busy||over||moves<=0)return;
   if(selected<0){selected=i;render();return}
   if(selected===i){selected=-1;render();return}
   if(!adjacent(selected,i)){selected=i;render();return}
@@ -165,13 +167,15 @@ function resolve(combo){
   },240);
 }
 function gameOver(){
+  over=true;
   if(score>best){best=score;
     try{localStorage.setItem("fruit-puzzle-best",String(best))}catch(e){}}
-  document.getElementById("msg").textContent="끝났어요! 점수 "+score+"점";
+  var stars=score>=3000?3:score>=2000?2:score>=1000?1:0;
+  document.getElementById("msg").textContent="게임 종료! 점수 "+score+"점, 별 "+stars+"개";
   render();
 }
 function restart(){
-  score=0;moves=30;selected=-1;busy=false;
+  score=0;moves=30;selected=-1;busy=false;over=false;
   document.getElementById("msg").textContent="";
   makeGrid();render();
 }
