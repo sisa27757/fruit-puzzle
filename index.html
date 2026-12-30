@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>과일 퍼즐</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em}
+body{background:#e8f3e4;color:#23401c;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;min-height:100dvh;padding:20px 16px;display:flex;flex-direction:column;gap:12px;background:#fbfff8}
+h1{font-size:25px;margin:0;font-weight:900;color:#2e5c26}
+.note{color:#7d9474;font-size:13.5px;line-height:1.55}
+#hud{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:#fff;border:1.5px solid #dcebd4;border-radius:16px;padding:12px 0}
+#hud b{display:block;font-size:21px;font-weight:900;color:#2e5c26}
+#hud span{font-size:12px;color:#93a98b}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:#dcebd4;border-radius:18px;padding:8px;touch-action:none}
+.cell{aspect-ratio:1;border:0;border-radius:12px;font-size:clamp(22px,7vw,34px);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.cell.c0{background:#ffe1e1}.cell.c1{background:#fff3bf}.cell.c2{background:#e9ddff}
+.cell.c3{background:#dbe9ff}.cell.c4{background:#ffe8cc}.cell.c5{background:#ffd9e8}
+.cell.sel{outline:3px solid #2e5c26;transform:scale(1.1)}
+.cell.pop{transform:scale(0);opacity:0}
+button.main{border:0;border-radius:14px;padding:15px;font-size:16.5px;font-weight:800;background:#58b368;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #3f8f4f}
+button.main:active{transform:translateY(3px);box-shadow:0 1px 0 #3f8f4f}
+#msg{text-align:center;font-weight:800;min-height:24px;color:#2e5c26}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>과일 퍼즐</h1>
+  <div class="note">옆 과일과 자리를 바꿔서 같은 과일 3개를 맞추세요. 4개 이상 맞추면 점수가 더 올라요.</div>
+  <div id="hud">
+    <div><b id="score">0</b><span>점수</span></div>
+    <div><b id="moves">30</b><span>남은 횟수</span></div>
+    <div><b id="best">0</b><span>최고 점수</span></div>
+  </div>
+  <div id="board"></div>
+  <div id="msg"></div>
+  <button class="main" id="restartBtn">다시 시작</button>
+</div>
+<script>
+var FRUITS=["🍎","🍋","🍇","🫐","🍊","🍓"];
+var N=8,grid=[],selected=-1,score=0,moves=30,busy=false;
+var best=0;
+try{best=Number(localStorage.getItem("fruit-puzzle-best")||0)}catch(e){}
+function rand(){return Math.floor(Math.random()*FRUITS.length)}
+function idx(r,c){return r*N+c}
+function findMatches(g){
+  var hit={};
+  for(var r=0;r<N;r++)for(var c=0;c<N-2;c++){
+    var v=g[idx(r,c)];
+    if(v>=0&&v===g[idx(r,c+1)]&&v===g[idx(r,c+2)]){
+      var k=c;while(k<N&&g[idx(r,k)]===v){hit[idx(r,k)]=true;k++}
+    }
+  }
+  for(var c2=0;c2<N;c2++)for(var r2=0;r2<N-2;r2++){
+    var v2=g[idx(r2,c2)];
+    if(v2>=0&&v2===g[idx(r2+1,c2)]&&v2===g[idx(r2+2,c2)]){
+      var k2=r2;while(k2<N&&g[idx(k2,c2)]===v2){hit[idx(k2,c2)]=true;k2++}
+    }
+  }
+  return Object.keys(hit).map(Number);
+}
+function makeGrid(){
+  do{
+    grid=[];
+    for(var i=0;i<N*N;i++)grid.push(rand());
+  }while(findMatches(grid).length>0);
+}
+function render(popSet){
+  var board=document.getElementById("board");
+  board.innerHTML="";
+  grid.forEach(function(v,i){
+    var b=document.createElement("button");
+    b.className="cell c"+Math.max(0,v)+(i===selected?" sel":"")+((popSet&&popSet.indexOf(i)>=0)?" pop":"");
+    b.textContent=v>=0?FRUITS[v]:"";
+    b.onclick=function(){tap(i)};
+    board.appendChild(b);
+  });
+  document.getElementById("score").textContent=score;
+  document.getElementById("moves").textContent=moves;
+  document.getElementById("best").textContent=best;
+}
+function adjacent(a,b){
+  var ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N;
+  return Math.abs(ar-br)+Math.abs(ac-bc)===1;
+}
+function tap(i){
+  if(busy||moves<=0)return;
+  if(selected<0){selected=i;render();return}
+  if(selected===i){selected=-1;render();return}
+  if(!adjacent(selected,i)){selected=i;render();return}
+  var a=selected;selected=-1;
+  swap(a,i);
+  if(findMatches(grid).length===0){
+    busy=true;render();
+    setTimeout(function(){swap(a,i);busy=false;render();
+      document.getElementById("msg").textContent="3개가 안 맞아서 돌아갔어요";},220);
+    return;
+  }
+  moves--;busy=true;
+  document.getElementById("msg").textContent="";
+  resolve(1);
+}
+function swap(a,b){var t=grid[a];grid[a]=grid[b];grid[b]=t}
+function resolve(combo){
+  var hit=findMatches(grid);
+  if(!hit.length){
+    busy=false;render();
+    if(moves<=0)gameOver();
+    return;
+  }
+  score+=hit.length*10*combo+(hit.length>3?(hit.length-3)*20:0);
+  render(hit);
+  setTimeout(function(){
+    hit.forEach(function(i){grid[i]=-1});
+    for(var c=0;c<N;c++){
+      var stack=[];
+      for(var r=N-1;r>=0;r--)if(grid[idx(r,c)]>=0)stack.push(grid[idx(r,c)]);
+      for(var r2=N-1;r2>=0;r2--){
+        grid[idx(r2,c)]=stack.length?stack.shift():rand();
+      }
+    }
+    render();
+    setTimeout(function(){resolve(combo+1)},180);
+  },240);
+}
+function gameOver(){
+  if(score>best){best=score;
+    try{localStorage.setItem("fruit-puzzle-best",String(best))}catch(e){}}
+  document.getElementById("msg").textContent="끝났어요! 점수 "+score+"점";
+  render();
+}
+function restart(){
+  score=0;moves=30;selected=-1;busy=false;
+  document.getElementById("msg").textContent="";
+  makeGrid();render();
+}
+document.getElementById("restartBtn").onclick=restart;
+restart();
+</script>
+</body>
+</html>
